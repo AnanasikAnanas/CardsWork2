@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Работодатели Тольятти · Сады, школы, веб-студии</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f5fa 0%, #e6ecf3 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1b3b5c, #2a4b72);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.25rem;
+            text-align: center;
+        }
+
+        .subhead {
+            color: #2d5277;
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            border-bottom: 2px dashed #8fb0d4;
+            padding-bottom: 0.75rem;
+            display: inline-block;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .filter-btn {
+            background: white;
+            border: none;
+            padding: 0.75rem 1.8rem;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e3a5f;
+            cursor: pointer;
+            box-shadow: 0 8px 18px -10px #1e3f60;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-btn i { font-size: 1.2rem; opacity: 0.7; }
+        .filter-btn.active {
+            background: #1f3a5c;
+            color: white;
+            box-shadow: 0 12px 22px -8px #0b233b;
+            border-color: #ffffff50;
+        }
+        .filter-btn.active i { color: #ffd966; opacity: 1; }
+        .filter-btn:hover { background: #dee9f5; transform: translateY(-2px); }
+        .filter-btn.active:hover { background: #254b74; }
+
+        .employer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            margin-bottom: 3rem;
+            transition: 0.2s;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 2.5rem 1rem 2.5rem 1rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 30, 50, 0.4);
+            padding: 2rem 1.5rem 1.5rem 1.5rem;
+            transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .card.hidden-by-filter { display: none; }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 32px 55px -10px #0e2f4a;
+            border-color: #ffffff;
+        }
+
+        /* Стили для фото */
+        .employer-photo-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .employer-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover .employer-photo {
+            transform: scale(1.1);
+        }
+        
+        .photo-placeholder {
+            font-size: 3.5rem;
+            line-height: 1;
+        }
+
+        .card h3 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #16324b;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .card .tagline {
+            font-size: 0.95rem;
+            color: #2b5580;
+            background: rgba(210, 230, 250, 0.6);
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .card .preview-spec {
+            font-size: 0.9rem;
+            color: #1d4870;
+            background: #e4f0fe;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            width: fit-content;
+            margin: 0.5rem auto 0;
+        }
+
+        .detail-panel {
+            background: white;
+            border-radius: 2rem 2rem 2rem 0.5rem;
+            margin-top: 1.2rem;
+            padding: 0 1.5rem;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.6s ease-in-out, opacity 0.4s ease, padding 0.3s;
+            box-shadow: 0 10px 20px -5px rgba(0,20,40,0.2);
+            border-left: 6px solid;
+            width: 100%;
+            text-align: left;
+        }
+
+        .detail-panel.show {
+            max-height: 800px;
+            opacity: 1;
+            padding: 1.5rem 1.5rem 1.8rem 1.5rem;
+        }
+
+        .card[data-type="kindergarten"] .detail-panel { border-color: #f6b83e; }
+        .card[data-type="school"] .detail-panel { border-color: #3a86ff; }
+        .card[data-type="web"] .detail-panel { border-color: #9d4edd; }
+
+        .detail-panel p { margin-bottom: 0.8rem; line-height: 1.5; color: #1e2f44; }
+        .detail-panel strong { color: #0e2c4b; }
+
+        .spec-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0 1rem;
+        }
+        .spec-badge {
+            background: #e1ecfe;
+            border-radius: 30px;
+            padding: 0.25rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #004e9e;
+        }
+
+        .values-mission {
+            background: #f1f6fb;
+            padding: 1rem 1.2rem;
+            border-radius: 1.5rem;
+            margin: 1rem 0;
+            font-style: italic;
+            border-left: 4px solid #7aa5d9;
+        }
+
+        .social-links a {
+            display: inline-block;
+            margin-right: 1.2rem;
+            font-size: 1.4rem;
+            color: #345a82;
+            transition: 0.2s;
+        }
+        .social-links a:hover { color: #0f2b48; transform: scale(1.15); }
+
+        .website-link {
+            display: inline-block;
+            background: #1e3b5a;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 0.5rem 0 0.8rem;
+            transition: background 0.2s;
+        }
+        .website-link:hover { background: #143047; }
+
+        .close-detail {
+            text-align: right;
+            margin-top: 0.2rem;
+        }
+        .close-detail button {
+            background: none;
+            border: none;
+            color: #677f9b;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.2s;
+        }
+        .close-detail button:hover { color: #1f3b5c; }
+
+        footer {
+            margin-top: 3rem;
+            color: #3a6086;
+            font-weight: 500;
+        }
+        
+        .photo-note {
+            font-size: 0.8rem;
+            color: #6b7f9a;
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>🍃 Работодатели Тольятти</h1>
+    <div class="subhead">Детские сады, школы, веб-студии города</div>
+
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all"><i class="fas fa-th-large"></i> Все</button>
+        <button class="filter-btn" data-filter="kindergarten"><i class="fas fa-baby"></i> Детские сады</button>
+        <button class="filter-btn" data-filter="school"><i class="fas fa-school"></i> Школы</button>
+        <button class="filter-btn" data-filter="web"><i class="fas fa-code"></i> Веб-студии</button>
+    </div>
+
+    <div class="employer-grid" id="employerGrid"></div>
+
+    <footer>👆 Нажми на карточку — узнай подробнее о работодателе</footer>
+
+    <script>
+        (function() {
+            // === РЕАЛЬНЫЕ ДАННЫЕ ТОЛЬЯТТИНСКИХ ЗАВЕДЕНИЙ С ФОТОГРАФИЯМИ ===
+            const employers = [
+                // ---------- ДЕТСКИЕ САДЫ ----------
+                {
+                    type: 'kindergarten',
+                    photoUrl: 'images/sad.webp', // Фото из галереи ДС №120
+                    photoEmoji: '🏡',
+                    name: 'ДС № 120 «Сказочный»',
+                    tagline: 'Комсомольский р-н, ул. Макарова, 6',
+                    previewSpec: 'Воспитатели, логопеды, психологи',
+                    fullData: {
+                        description: 'Муниципальный детский сад с богатой историей. Работают группы общеразвивающей и компенсирующей направленности. На официальном сайте представлена фотогалерея с мероприятиями.',
+                        specialties: ['Воспитатель', 'Логопед', 'Педагог-психолог', 'Музыкальный руководитель', 'Инструктор по физкультуре'],
+                        values: 'Забота о каждом ребёнке, развитие творческих способностей, здоровый образ жизни.',
+                        mission: 'Создание условий для гармоничного развития и успешной социализации детей.',
+                        site: 'https://chgard120.tgl.net.ru',
+                        social: { vk: 'https://vk.com/chgard120' }
+                    }
+                },
+                {
+                    type: 'kindergarten',
+                    photoUrl: 'images/sad2.webp',
+                    photoEmoji: '🧸',
+                    name: 'ДС № 64 «Журавленок»',
+                    tagline: 'Автозаводский р-н, ул. Свердлова, 70',
+                    previewSpec: 'Воспитатели, дефектологи, педагоги доп. образования',
+                    fullData: {
+                        description: 'Дошкольное учреждение с богатой историей — открылось в начале 70-х годов, мама одного из жителей Тольятти проработала здесь воспитателем 47 лет. Сегодня продолжает традиции воспитания.',
+                        specialties: ['Воспитатель', 'Учитель-дефектолог', 'Педагог ИЗО', 'Хореограф'],
+                        values: 'Индивидуальный подход, творчество, открытость.',
+                        mission: 'Воспитывать счастливых, уверенных в себе детей.',
+                        site: 'https://chgard64.tgl.net.ru',
+                        social: { vk: 'https://vk.com/public182468922' }
+                    }
+                },
+                {
+                    type: 'kindergarten',
+                    photoUrl: 'images/sad3.webp',
+                    photoEmoji: '🎵',
+                    name: 'ДС № 80 «Песенка»',
+                    tagline: 'Автозаводский р-н, Приморский бульвар, 44',
+                    previewSpec: 'Воспитатели, музыкальные руководители',
+                    fullData: {
+                        description: 'Детский сад с музыкальным уклоном. Регулярные концерты и праздники. Дружный коллектив. Активно ведут группу ВКонтакте.',
+                        specialties: ['Воспитатель', 'Музыкальный руководитель', 'Логопед'],
+                        values: 'Любовь к детям, профессиональное развитие, взаимоуважение.',
+                        mission: 'Развивать эмоциональный интеллект и творческие способности.',
+                        site: 'https://chgard80.tgl.net.ru',
+                        social: { vk: 'https://vk.com/public191150092' }
+                    }
+                },
+                {
+                    type: 'kindergarten',
+                    photoUrl: 'images/sad4.webp',
+                    photoEmoji: '👟',
+                    name: 'ДС «Волшебный башмачок»',
+                    tagline: 'Автозаводский р-н, б-р Гая, 13 (14А квартал)',
+                    previewSpec: 'Воспитатели, педагоги физкультуры',
+                    fullData: {
+                        description: 'Новый современный детский сад, открытый в 2022 году. Просторные группы, современное оборудование, бассейн. Фото строительства и открытия доступны на сайте Думы Тольятти.',
+                        specialties: ['Воспитатель', 'Инструктор по плаванию', 'Тренер по физкультуре'],
+                        values: 'Здоровье, спорт, радость движения.',
+                        mission: 'Прививать любовь к здоровому образу жизни с ранних лет.',
+                        site: 'http://chgard200.tgl.net.ru',
+                        social: {}  // официальная группа не найдена
+                    }
+                },
+
+                // ---------- ШКОЛЫ ----------
+                {
+                    type: 'school',
+                    photoUrl: 'images/school.webp', // Фото из галереи школы №20
+                    photoEmoji: '📚',
+                    name: 'Школа № 20',
+                    tagline: 'Центральный р-н, ул. Ленина, 75',
+                    previewSpec: 'Учителя предметники, педагоги доп. образования',
+                    fullData: {
+                        description: 'Средняя общеобразовательная школа с активной внеурочной деятельностью. Регулярные мероприятия, конкурсы, волонтерство. Есть официальная группа ВКонтакте, где публикуются фото с событий.',
+                        specialties: ['Учитель математики', 'Учитель русского языка', 'Учитель информатики', 'Педагог-организатор'],
+                        values: 'Качество знаний, дисциплина, уважение к личности.',
+                        mission: 'Дать прочные знания и воспитать достойных граждан.',
+                        site: 'http://school20.tgl.ru',
+                        social: { vk: 'https://vk.com/public191150092' }
+                    }
+                },
+                {
+                    type: 'school',
+                    photoUrl: 'images/school2.webp', // Фото капремонта школы №26
+                    photoEmoji: '🏅',
+                    name: 'Школа № 26 им. В.И. Жилина',
+                    tagline: 'Комсомольский р-н, ул. Баныкина, 12',
+                    previewSpec: 'Учителя, педагоги патриотического воспитания',
+                    fullData: {
+                        description: 'Школа носит имя Героя Советского Союза. В 2025 году завершился капитальный ремонт помещений на трех этажах, обновлены фасад, актовый и спортивный залы. На территории открыта инклюзивная площадка и строится "Городок безопасности".',
+                        specialties: ['Учитель истории', 'Руководитель музея', 'Преподаватель ОБЖ'],
+                        values: 'Патриотизм, честь, память поколений.',
+                        mission: 'Воспитывать уважение к истории и подвигу предков.',
+                        site: 'https://school26.tgl.net.ru',
+                        social: {} 
+                    }
+                },
+                {
+                    type: 'school',
+                    photoUrl: 'images/school3.webp',
+                    photoEmoji: '🌐',
+                    name: 'Школа № 87',
+                    tagline: 'Автозаводский р-н, ул. Свердлова, 23',
+                    previewSpec: 'Учителя, IT-специалисты',
+                    fullData: {
+                        description: 'Один из старейших школьных сайтов (открыт 9 июня 2001 года). В фотогалерее есть снимки 2001 года, которые представляют историческую ценность.',
+                        specialties: ['Учитель информатики', 'Учитель физики', 'Программирование (кружок)'],
+                        values: 'Инновации, традиции, развитие.',
+                        mission: 'Готовить учеников к цифровому будущему.',
+                        site: 'https://school87.narod.ru',
+                        social: {}
+                    }
+                },
+
+                // ---------- ВЕБ-СТУДИИ ----------
+                {
+                    type: 'web',
+                    photoUrl: 'images/web3.png',
+                    photoEmoji: '🚀',
+                    name: 'ТлтПро (TLT PRO)',
+                    tagline: 'ул. Победы, 7, Центральный район',
+                    previewSpec: 'Project manager, разработчики, DevOps',
+                    fullData: {
+                        description: 'IT-компания из Тольятти, которая создаёт и развивает цифровые продукты. Команда специалистов занимается программированием, внедрением инноваций, поддержкой информационных систем и разработкой удобных сервисов.',
+                        specialties: ['Project manager', 'Разработчик (Fullstack)', 'DevOps', 'UI/UX дизайнер'],
+                        values: 'Инновации, открытость, профессиональное развитие.',
+                        mission: 'Превращать идеи в технологии, создавать цифровые продукты, которые меняют бизнес.',
+                        site: 'https://tltpro.org/',
+                        social: { vk: 'https://vk.com/tltpro' }
+                    }
+                },
+
+                {
+                    type: 'web',
+                    photoUrl: 'images/web.webp',
+                    photoEmoji: '🌱',
+                    name: 'Ростсайт',
+                    tagline: 'Южное шоссе, 24А',
+                    previewSpec: 'Веб-разработчики, дизайнеры, SEO',
+                    fullData: {
+                        description: 'Веб-студия полного цикла в Тольятти. Специализируется на создании и продвижении сайтов. Работают с малым и средним бизнесом. Режим работы: пн-пт 9:00–18:00, перерыв 12:00–13:00.',
+                        specialties: ['Веб-разработчик (PHP/JS)', 'Веб-дизайнер', 'SEO-специалист', 'Контент-менеджер'],
+                        values: 'Качество, результат, индивидуальный подход к каждому клиенту.',
+                        mission: 'Помогать бизнесу расти через эффективные веб-решения.',
+                        site: 'https://tolyatti.rostsayt.ru/',
+                        social: {}
+                    }
+                },
+                {
+                    type: 'web',
+                    photoUrl: 'images/web2.webp', // Фото офиса RuMaster
+                    photoEmoji: '🎨',
+                    name: 'РуМастер',
+                    tagline: 'территория Прилесье, лесопарковая зона',
+                    previewSpec: 'Веб-дизайнеры, программисты, маркетологи',
+                    fullData: {
+                        description: 'Интернет-агентство с экспертизой в коммерческой веб-разработке и специализацией на продуктах 1С-Битрикс и Битрикс24. Уютный офис находится в лесопарковой зоне рядом с Волгой. В команде работают музыканты, художники, спортсмены.',
+                        specialties: ['Веб-дизайнер', 'Программист (PHP/MySQL)', 'Интернет-маркетолог'],
+                        values: 'Эстетика, надежность, результат, индивидуальность.',
+                        mission: 'Создавать красивые и функциональные решения для бизнеса.',
+                        site: 'http://www.ru-master.ru',
+                        social: {}
+                    }
+                }
+            ];
+
+            const grid = document.getElementById('employerGrid');
+            let currentFilter = 'all';
+
+            // --- Функция для создания фото или заглушки ---
+            function createEmployerPhoto(employer) {
+                if (employer.photoUrl) {
+                    return `<div class="employer-photo-container"><img src="${employer.photoUrl}" alt="${employer.name}" class="employer-photo" onerror="this.parentElement.innerHTML='<div class=\'photo-placeholder\'>${employer.photoEmoji}</div>'"></div>`;
+                } else {
+                    return `<div class="employer-photo-container"><div class="photo-placeholder">${employer.photoEmoji}</div></div>`;
+                }
+            }
+
+            // --- Рендер карточек ---
+            function renderCards() {
+                grid.innerHTML = '';
+                employers.forEach((emp, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.dataset.type = emp.type;
+                    card.dataset.index = index;
+
+                    // Создаем фото или заглушку
+                    const photoHtml = createEmployerPhoto(emp);
+
+                    // Базовая верстка карточки с фото
+                    card.innerHTML = `
+                        ${photoHtml}
+                        <h3>${emp.name}</h3>
+                        <div class="tagline">📍 ${emp.tagline}</div>
+                        <div class="preview-spec">⚡ ${emp.previewSpec}</div>
+                        <div class="detail-panel" id="detail-${index}"></div>
+                    `;
+
+                    // Заполнение детальной панели
+                    const panel = card.querySelector('.detail-panel');
+                    const d = emp.fullData;
+
+                    // Генерация соцсетей (если есть)
+                    let socialHtml = '<div class="social-links">';
+                    if (Object.keys(d.social).length > 0) {
+                        for (let [net, link] of Object.entries(d.social)) {
+                            let icon = 'fas fa-globe';
+                            if (net === 'vk') icon = 'fab fa-vk';
+                            else if (net === 'tg') icon = 'fab fa-telegram';
+                            else if (net === 'ok') icon = 'fab fa-odnoklassniki';
+                            socialHtml += `<a href="${link}" target="_blank"><i class="${icon}"></i></a>`;
+                        }
+                    } else {
+                        socialHtml += '<p style="font-size:0.9rem; opacity:0.7;">Соцсети не указаны</p>';
+                    }
+                    socialHtml += '</div>';
+
+                    // Специальности
+                    let specsHtml = '<div class="spec-list">';
+                    d.specialties.forEach(spec => specsHtml += `<span class="spec-badge">${spec}</span>`);
+                    specsHtml += '</div>';
+
+                    panel.innerHTML = `
+                        <div class="close-detail"><button class="close-btn" data-index="${index}"><i class="fas fa-chevron-up"></i> свернуть</button></div>
+                        <p><strong>${emp.name}</strong></p>
+                        <p>${d.description}</p>
+                        ${specsHtml}
+                        <div class="values-mission">
+                            <strong>🌟 Ценности:</strong> ${d.values}<br>
+                            <strong>🎯 Миссия:</strong> ${d.mission}
+                        </div>
+                        <a href="${d.site}" class="website-link" target="_blank"><i class="fas fa-external-link-alt"></i> Официальный сайт</a>
+                        ${socialHtml}
+                    `;
+
+                    grid.appendChild(card);
+                });
+
+                // обработчики закрытия по кнопке
+                document.querySelectorAll('.close-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        this.closest('.detail-panel').classList.remove('show');
+                    });
+                });
+
+                applyFilter(currentFilter);
+            }
+
+            // --- Фильтрация ---
+            function applyFilter(filterType) {
+                currentFilter = filterType;
+                const cards = document.querySelectorAll('.card');
+                cards.forEach(card => {
+                    if (filterType === 'all') {
+                        card.classList.remove('hidden-by-filter');
+                    } else {
+                        if (card.dataset.type === filterType) {
+                            card.classList.remove('hidden-by-filter');
+                        } else {
+                            card.classList.add('hidden-by-filter');
+                        }
+                    }
+                });
+
+                // обновить активную кнопку
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.filter === filterType);
+                });
+
+                // закрыть все открытые панели при смене фильтра
+                document.querySelectorAll('.detail-panel.show').forEach(p => p.classList.remove('show'));
+            }
+
+            // --- Обработчики ---
+            function initFilters() {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        applyFilter(btn.dataset.filter);
+                    });
+                });
+            }
+
+            function initCardHandlers() {
+                grid.addEventListener('click', (e) => {
+                    const card = e.target.closest('.card');
+                    if (!card) return;
+                    if (e.target.closest('.close-btn')) return;
+
+                    const panel = card.querySelector('.detail-panel');
+                    if (!panel) return;
+
+                    // закрыть другие
+                    document.querySelectorAll('.detail-panel.show').forEach(p => {
+                        if (p !== panel) p.classList.remove('show');
+                    });
+
+                    panel.classList.toggle('show');
+                });
+
+                // остановка всплытия по ссылкам/кнопкам
+                grid.addEventListener('click', (e) => {
+                    if (e.target.closest('a, button')) {
+                        e.stopPropagation();
+                    }
+                });
+            }
+
+            renderCards();
+            initFilters();
+            initCardHandlers();
+
+            // дополнительно для клика вне карточек (закрыть все)
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.card')) {
+                    document.querySelectorAll('.detail-panel.show').forEach(p => p.classList.remove('show'));
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
